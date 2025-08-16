@@ -1,0 +1,182 @@
+------- TOP 10 Performing GTA Games
+
+Select Top 10
+[Title], [Total Sales]
+From dbo.[Video Games Data]
+Where Title Like 'Grand Theft Auto%'
+Order by [Total Sales] DESC
+
+------- TOP 10 Performing Genres
+
+Select Top 10
+Genre, 
+Sum([Total Sales]) as [Total Sales by Genre]
+From dbo.[Video Games Data]
+Group by Genre
+Order by [Total Sales by Genre] DESC
+
+------- TOP 10 Performing Titles in JP
+
+Select Top 10 
+Title,
+[JP Sales] 
+From dbo.[Video Games Data]
+Order by [JP Sales] DESC
+
+------- TOP 10 Performing Publishers 
+
+Select Top 10
+Publisher,
+Sum([Total Sales]) as [Total Sales by Publisher]
+From dbo.[Video Games Data]
+Group by Publisher
+Order by [Total Sales by Publisher] DESC
+
+------- TOP 10 Genres by Average Critic Score
+
+Select Top 10
+Genre,
+AVG([Critic Score]) as [Critic Score by Genre]
+From dbo.[Video Games Data]
+Where [Critic Score] is not Null
+Group by Genre
+Order by [Critic Score by Genre] DESC
+
+------- Highest Selling Game per Console
+
+SELECT Console, Title, [Total Sales]
+FROM dbo.[Video Games Data] v
+WHERE [Total Sales] = (
+    SELECT MAX([Total Sales])
+    FROM dbo.[Video Games Data]
+    WHERE Console = v.Console
+)
+
+------- Most Sales in each Region per Genre
+
+Select Genre,
+MAX([NA Sales]) AS [Top NA Sales],
+MAX([JP Sales]) AS [Top JP Sales],
+MAX([PAL Sales]) AS [Top PAL Sales]
+From dbo.[Video Games Data]
+Group by Genre
+
+------- Top 10 Best-Selling Franchises (this one was tough)
+
+SELECT LEFT([Title], CHARINDEX(' ', [Title] + ' ') - 1) AS Franchise,
+-- CHAR INDEX is a number, number in which the first character (in this case, ' ') is located
+-- Add a space to title, find the charindex of space, then subtract 1 to get no. of characters for LEFT
+       SUM([Total Sales]) as [Total Sales by Franchise]
+FROM dbo.[Video Games Data]
+GROUP BY LEFT([Title], CHARINDEX(' ', [Title] + ' ') - 1)
+ORDER BY [Total Sales by Franchise] DESC
+
+*This initially filters out all similar first-word games, indicating potential same franchise 
+
+Select [Title], [Total Sales] 
+from dbo.[Video Games Data]
+where LEFT(Title, CHARINDEX(' ', Title + ' ' ) - 1) = 'The'
+Order by [Total Sales] DESC
+
+*'The' has the most sales, but ambiguous, thus selected top selling games with 'The', got 'The Elder Scrolls and 'The Sims'
+
+SELECT
+	CASE
+	WHEN Title Like 'The Elder Scrolls%' THEN 'The Elder Scrolls'
+	WHEN Title Like 'The Sims%' THEN 'The Sims'
+	END as Franchise, 
+	SUM([Total Sales]) as [Total Sales by Franchise]
+From dbo.[Video Games Data]
+WHERE Title Like 'The Elder Scrolls%' OR Title Like 'The Sims%'
+Group by 
+	CASE
+	WHEN Title Like 'The Elder Scrolls%' THEN 'The Elder Scrolls'
+	WHEN Title Like 'The Sims%' THEN 'The Sims'
+	END
+Order by [Total Sales by Franchise] DESC
+
+*Compared Elder Scrolls and Sims, Sims has more sales
+
+SELECT 
+    'Star Wars' AS Franchise,
+    SUM([Total Sales]) AS Total_Sales
+FROM 
+    dbo.[Video Games Data]
+WHERE 
+    Title LIKE 'Star Wars%'
+
+*Checked 'Star' Franchise, Star Wars constitutes majority of sales
+
+SELECT
+	CASE
+	WHEN Title Like 'Tomb Raider%' THEN 'Tomb Raider'
+	WHEN Title Like 'Tom Clancy%' THEN 'Tom Clancy'
+	END as Franchise, 
+	SUM([Total Sales]) as [Total Sales by Franchise]
+From dbo.[Video Games Data]
+WHERE Title Like 'Tomb Raider%' OR Title Like 'Tom Clancy%'
+Group by 
+	CASE
+	WHEN Title Like 'Tomb Raider%' THEN 'Tomb Raider'
+	WHEN Title Like 'Tom Clancy%' THEN 'Tom Clancy'
+	END
+Order by [Total Sales by Franchise] DESC
+
+*Compared Tomb Raider with Tom Clancy, turns out Tom Clancy = 69.72, The Sims = 69.48
+
+SELECT TOP 10
+    CASE
+        WHEN Title LIKE 'Call of Duty%' THEN 'Call of Duty'
+        WHEN Title LIKE 'FIFA%' THEN 'FIFA'
+        WHEN Title LIKE 'Grand Theft Auto%' THEN 'Grand Theft Auto'
+        WHEN Title LIKE 'LEGO%' THEN 'LEGO'
+        WHEN Title LIKE 'NBA%' THEN 'NBA'
+        WHEN Title LIKE 'Madden%' THEN 'Madden'
+        WHEN Title LIKE 'Need for Speed%' THEN 'Need for Speed'
+        WHEN Title LIKE 'Assassin''s Creed%' THEN 'Assassin''s Creed'
+        WHEN Title LIKE 'Star Wars%' THEN 'Star Wars'
+        WHEN Title LIKE 'Tom Clancy%' THEN 'Tom Clancy'
+    END AS Franchise,
+    SUM([Total Sales]) AS Total_Sales
+FROM
+    dbo.[Video Games Data]
+WHERE
+    Title LIKE 'Call of Duty%' 
+    OR Title LIKE 'FIFA%'
+    OR Title LIKE 'Grand Theft Auto%'
+    OR Title LIKE 'LEGO%'
+    OR Title LIKE 'NBA%'
+    OR Title LIKE 'Madden%'
+    OR Title LIKE 'Need for Speed%'
+    OR Title LIKE 'Assassin''s Creed%'
+    OR Title LIKE 'Star Wars%'
+    OR Title LIKE 'Tom Clancy%'
+GROUP BY
+    CASE
+        WHEN Title LIKE 'Call of Duty%' THEN 'Call of Duty'
+        WHEN Title LIKE 'FIFA%' THEN 'FIFA'
+        WHEN Title LIKE 'Grand Theft Auto%' THEN 'Grand Theft Auto'
+        WHEN Title LIKE 'LEGO%' THEN 'LEGO'
+        WHEN Title LIKE 'NBA%' THEN 'NBA'
+        WHEN Title LIKE 'Madden%' THEN 'Madden'
+        WHEN Title LIKE 'Need for Speed%' THEN 'Need for Speed'
+        WHEN Title LIKE 'Assassin''s Creed%' THEN 'Assassin''s Creed'
+        WHEN Title LIKE 'Star Wars%' THEN 'Star Wars'
+        WHEN Title LIKE 'Tom Clancy%' THEN 'Tom Clancy'
+    END
+ORDER BY
+    Total_Sales DESC
+
+*Filtered out Top 10 Franchises: 
+Call of Duty
+FIFA
+Grand Theft Auto
+LEGO
+NBA
+Madden
+Need for Speed
+Assassin's Creed
+Star Wars
+Tom Clancy
+
+BOOM 
